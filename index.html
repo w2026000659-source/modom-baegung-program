@@ -1,0 +1,48 @@
+import random
+
+def assign_groups():
+    print("=== 학교 모둠 배정 프로그램 ===")
+    
+    # 1. 기본 정보 입력
+    total_students = int(input("전체 학생 수를 입력하세요: "))
+    num_groups = int(input("나눌 모둠 수를 입력하세요: "))
+    
+    # 2. 기피 대상 설정 (같은 모둠에 있으면 안 되는 번호들)
+    avoid_input = input("같은 모둠에 배정하지 않을 번호들을 입력하세요 (예: 3, 5, 12 / 없으면 엔터): ")
+    avoid_list = []
+    if avoid_input:
+        avoid_list = [int(x.strip()) for x in avoid_input.split(',')]
+        
+    if len(avoid_list) > num_groups:
+        print(f"⚠️ 경고: 기피 대상({len(avoid_list)}명)이 모둠 수({num_groups}개)보다 많아 완벽한 분리가 불가능할 수 있습니다.")
+
+    # 3. 학생 목록 생성 및 초기화
+    all_students = list(range(1, total_students + 1))
+    groups = [[] for _ in range(num_groups)]
+    
+    # 4. 기피 대상 우선 배치 (각기 다른 모둠에 한 명씩 넣기)
+    random.shuffle(avoid_list)
+    for i, student in enumerate(avoid_list):
+        groups[i % num_groups].append(student)
+        if student in all_students:
+            all_students.remove(student)
+
+    # 5. 나머지 학생들 무작위 섞기 및 배치
+    random.shuffle(all_students)
+    
+    # 남은 학생들을 현재 인원이 가장 적은 모둠부터 순차적으로 배치
+    current_group_idx = len(avoid_list) % num_groups
+    for student in all_students:
+        groups[current_group_idx].append(student)
+        current_group_idx = (current_group_idx + 1) % num_groups
+
+    # 6. 결과 출력
+    print("\n" + "="*30)
+    print("🎉 모둠 배정 결과 🎉")
+    print("="*30)
+    for i, group in enumerate(groups, 1):
+        group.sort()  # 보기 좋게 번호 순 정렬
+        print(f"{i}모둠 ({len(group)}명): {group}")
+
+if __name__ == "__main__":
+    assign_groups()
